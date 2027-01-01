@@ -218,7 +218,7 @@ if prompt:
 
                 try:
                     response = client.models.generate_content(
-                        model="gemini-2.5-flash",
+                        model = ("gemini-3.5-flash-lite",)
                         contents=gemini_history,
                         config=types.GenerateContentConfig(
                             system_instruction=sys_prompt
