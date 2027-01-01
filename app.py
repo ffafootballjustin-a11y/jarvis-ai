@@ -180,7 +180,7 @@ if prompt:
                     f"{rules_txt}\n\nLive Web Results:\n{web_context}"
                 )
 
-                gemini_history =
+                gemini_history =[] 
                 for m in messages[:-1]:
                     role = "model" if m["role"] == "assistant" else "user"
                     gemini_history.append(
