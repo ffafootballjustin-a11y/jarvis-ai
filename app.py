@@ -1,7 +1,7 @@
 import io
+import json
 import os
 import re
-import urllib.parse
 import urllib.request
 from ddgs import DDGS
 from google import genai
@@ -10,6 +10,7 @@ from gtts import gTTS
 import streamlit as st
 
 API_KEY = os.environ.get("GEMINI_API_KEY", "")
+HF_TOKEN = os.environ.get("HF_TOKEN", "")
 ADMIN_PASS = "1234"
 client = genai.Client(api_key=API_KEY)
 
@@ -50,11 +51,15 @@ def get_image_prompt(text):
             return text[len(t):].strip()
     return None
 
-def fetch_free_image(prompt):
-    encoded = urllib.parse.quote(prompt, safe="")
-    url = f"https://pollinations.ai/{encoded}?width=1024&height=1024&nologo=true"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=30) as response:
+def fetch_hf_image(prompt):
+    url = "https://huggingface.co"
+    headers = {
+        "Authorization": f"Bearer {HF_TOKEN}",
+        "Content-Type": "application/json",
+    }
+    data = json.dumps({"inputs": prompt}).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers=headers)
+    with urllib.request.urlopen(req, timeout=45) as response:
         return response.read()
 
 with st.sidebar:
@@ -135,11 +140,11 @@ if prompt:
     with st.chat_message("assistant"):
         img_prompt = get_image_prompt(prompt) if not uploaded_file else None
 
-        # --- FREE ZERO-KEY IMAGE GENERATION ---
+        # --- HUGGING FACE FLUX.1 IMAGE GENERATION ---
         if img_prompt:
-            with st.spinner("Generating image..."):
+            with st.spinner("Generating image with FLUX.1..."):
                 try:
-                    img_bytes = fetch_free_image(img_prompt)
+                    img_bytes = fetch_hf_image(img_prompt)
                     reply = f"Here is your image of **{img_prompt}**:"
                     st.markdown(reply)
                     st.image(img_bytes)
