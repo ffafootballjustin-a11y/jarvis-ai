@@ -52,7 +52,7 @@ def get_image_prompt(text):
 
 def fetch_free_image(prompt):
     encoded = urllib.parse.quote(prompt, safe="")
-    url = f"https://pollinations.ai{encoded}?width=1024&height=1024&nologo=true"
+    url = f"https://pollinations.ai/{encoded}?width=1024&height=1024&nologo=true"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30) as response:
         return response.read()
