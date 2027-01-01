@@ -1,47 +1,4 @@
-import io
-import json
-import os
-import re
-import urllib.request
-from ddgs import DDGS
-from google import genai
-from google.genai import types
-from gtts import gTTS
-import streamlit as st
-
-API_KEY = os.environ.get("GEMINI_API_KEY", "")
-HF_TOKEN = os.environ.get("HF_TOKEN", "")
-ADMIN_PASS = "1234"
-client = genai.Client(api_key=API_KEY)
-
-st.set_page_config(page_title="Jarvis AI", page_icon="🤖", layout="wide")
-
-if "chats" not in st.session_state:
-    st.session_state.chats = {"Chat 1": []}
-if "current_chat" not in st.session_state:
-    st.session_state.current_chat = "Chat 1"
-if "admin_rules" not in st.session_state:
-    st.session_state.admin_rules = []
-if "audio_key" not in st.session_state:
-    st.session_state.audio_key = 0
-
-def generate_voice(text):
-    clean = re.sub(r"```[\s\S]*?```", " Here is the code. ", text)
-    clean = re.sub(r"\[([^\]]+)\]\([^\)]+\)", r"\1", clean)
-    clean = re.sub(r"https?:\(//\S+\)", "link", clean)
-    clean = re.sub(r"[*#_`]", "", clean).strip()
-    if not clean:
-        return None
-    tts = gTTS(text=clean, lang="en", tld="co.uk")
-    fp = io.BytesIO()
-    tts.write_to_fp(fp)
-    fp.seek(0)
-    return fp
-
-def get_image_prompt(text):
-    low = text.lower().strip()
-    triggers = [
-        "draw ", "draw a ", "draw an ",
+i
         "generate a photo of ", "generate an image of ",
         "make a picture of ", "make a photo of ",
         "create an image of ", "create a photo of "
