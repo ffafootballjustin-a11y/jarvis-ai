@@ -1,6 +1,8 @@
 import io
 import os
 import re
+import urllib.parse
+import urllib.request
 from ddgs import DDGS
 from google import genai
 from google.genai import types
@@ -47,6 +49,13 @@ def get_image_prompt(text):
         if low.startswith(t):
             return text[len(t):].strip()
     return None
+
+def fetch_free_image(prompt):
+    encoded = urllib.parse.quote(prompt)
+    url = f"https://pollinations.ai{encoded}?width=1024&height=1024&nologo=true"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as response:
+        return response.read()
 
 with st.sidebar:
     st.title("🤖 Jarvis")
@@ -126,19 +135,11 @@ if prompt:
     with st.chat_message("assistant"):
         img_prompt = get_image_prompt(prompt) if not uploaded_file else None
 
-        # --- IMAGE GENERATION MODE ---
+        # --- FREE ZERO-KEY IMAGE GENERATION ---
         if img_prompt:
             with st.spinner("Generating image..."):
                 try:
-                    res = client.models.generate_images(
-                        model="imagen-3.0-generate-002",
-                        prompt=img_prompt,
-                        config=types.GenerateImagesConfig(
-                            number_of_images=1,
-                            output_mime_type="image/jpeg",
-                        ),
-                    )
-                    img_bytes = res.generated_images[0].image.image_bytes
+                    img_bytes = fetch_free_image(img_prompt)
                     reply = f"Here is your image of **{img_prompt}**:"
                     st.markdown(reply)
                     st.image(img_bytes)
@@ -155,7 +156,7 @@ if prompt:
                     st.markdown(err)
                     messages.append({"role": "assistant", "content": err})
 
-        # --- NORMAL CHAT + LIVE WEB SEARCH MODE ---
+        # --- NORMAL CHAT + LIVE WEB SEARCH ---
         else:
             with st.spinner("Searching the live web..."):
                 web_context = ""
@@ -180,7 +181,7 @@ if prompt:
                     f"{rules_txt}\n\nLive Web Results:\n{web_context}"
                 )
 
-                gemini_history =[] 
+                gemini_history = []
                 for m in messages[:-1]:
                     role = "model" if m["role"] == "assistant" else "user"
                     gemini_history.append(
